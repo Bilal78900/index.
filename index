@@ -1,0 +1,365 @@
+
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+.wrap{max-width:520px;margin:0 auto;padding:1.5rem 1rem;font-family:var(--font-sans)}
+.progress{display:flex;align-items:center;gap:4px;margin-bottom:2rem}
+.prog-step{height:3px;flex:1;border-radius:2px;background:var(--color-border-tertiary);transition:background .3s}
+.prog-step.done{background:#1D9E75}
+.prog-step.active{background:#5DCAA5}
+.step-label{font-size:12px;color:var(--color-text-secondary);margin-bottom:1.5rem;letter-spacing:.03em}
+.step-title{font-size:22px;font-weight:500;color:var(--color-text-primary);margin-bottom:.5rem}
+.step-sub{font-size:14px;color:var(--color-text-secondary);margin-bottom:1.5rem;line-height:1.5}
+.service-card{border:.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1rem 1.25rem;margin-bottom:.75rem;cursor:pointer;transition:border-color .2s,background .2s;position:relative}
+.service-card:hover{border-color:var(--color-border-secondary)}
+.service-card.selected{border:1.5px solid #1D9E75;background:rgba(29,158,117,.05)}
+.service-name{font-size:15px;font-weight:500;color:var(--color-text-primary);margin-bottom:2px}
+.service-desc{font-size:13px;color:var(--color-text-secondary);line-height:1.4}
+.service-price{font-size:15px;font-weight:500;color:#1D9E75;margin-top:.5rem}
+.badge{display:inline-block;font-size:11px;padding:2px 8px;border-radius:20px;background:rgba(29,158,117,.12);color:#0F6E56;margin-bottom:.5rem}
+.addon-grid{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-top:1rem}
+.addon-card{border:.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:.75rem;cursor:pointer;transition:border-color .2s}
+.addon-card:hover{border-color:var(--color-border-secondary)}
+.addon-card.selected{border:1.5px solid #1D9E75;background:rgba(29,158,117,.05)}
+.addon-name{font-size:13px;font-weight:500;color:var(--color-text-primary)}
+.addon-price{font-size:12px;color:#1D9E75;margin-top:2px}
+.form-group{margin-bottom:1rem}
+label{display:block;font-size:13px;color:var(--color-text-secondary);margin-bottom:6px}
+input,select,textarea{width:100%;border:.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:10px 12px;font-size:15px;background:var(--color-background-primary);color:var(--color-text-primary);outline:none;transition:border-color .2s}
+input:focus,select:focus{border-color:#1D9E75}
+.toggle-row{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-bottom:1rem}
+.toggle-btn{border:.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:.75rem;text-align:center;cursor:pointer;font-size:14px;color:var(--color-text-primary);transition:all .2s}
+.toggle-btn:hover{border-color:var(--color-border-secondary)}
+.toggle-btn.selected{border:1.5px solid #1D9E75;background:rgba(29,158,117,.05);color:#0F6E56;font-weight:500}
+.avail-row{display:flex;align-items:center;justify-content:space-between;padding:.875rem 1rem;border:.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);margin-bottom:.5rem}
+.avail-label{font-size:14px;color:var(--color-text-primary)}
+.avail-sub{font-size:12px;color:var(--color-text-secondary);margin-top:2px}
+.switch{position:relative;width:42px;height:24px;flex-shrink:0}
+.switch input{opacity:0;width:0;height:0}
+.slider{position:absolute;inset:0;background:var(--color-border-tertiary);border-radius:12px;transition:.2s;cursor:pointer}
+.slider:before{content:'';position:absolute;width:18px;height:18px;left:3px;bottom:3px;background:white;border-radius:50%;transition:.2s}
+input:checked+.slider{background:#1D9E75}
+input:checked+.slider:before{transform:translateX(18px)}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:1rem}
+.cal-head{font-size:11px;color:var(--color-text-secondary);text-align:center;padding:4px 0}
+.cal-day{font-size:13px;text-align:center;padding:7px 4px;border-radius:var(--border-radius-md);cursor:pointer;border:.5px solid transparent;color:var(--color-text-primary)}
+.cal-day:hover:not(.disabled){border-color:var(--color-border-secondary)}
+.cal-day.selected{background:#1D9E75;color:white;font-weight:500}
+.cal-day.disabled{color:var(--color-border-tertiary);cursor:default}
+.cal-day.today{border-color:#1D9E75;color:#1D9E75;font-weight:500}
+.time-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem}
+.time-slot{border:.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:.625rem;text-align:center;font-size:13px;cursor:pointer;color:var(--color-text-primary);transition:all .2s}
+.time-slot:hover:not(.taken){border-color:#1D9E75}
+.time-slot.selected{background:#1D9E75;color:white;border-color:#1D9E75}
+.time-slot.taken{color:var(--color-border-tertiary);cursor:default;text-decoration:line-through}
+.month-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:.75rem}
+.nav-btn{background:none;border:.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:4px 10px;cursor:pointer;font-size:16px;color:var(--color-text-primary)}
+.nav-btn:hover{border-color:var(--color-border-secondary)}
+.summary-row{display:flex;justify-content:space-between;align-items:center;padding:.625rem 0;border-bottom:.5px solid var(--color-border-tertiary)}
+.summary-row:last-child{border-bottom:none}
+.summary-label{font-size:14px;color:var(--color-text-secondary)}
+.summary-value{font-size:14px;font-weight:500;color:var(--color-text-primary)}
+.total-row{display:flex;justify-content:space-between;align-items:center;padding:1rem;background:rgba(29,158,117,.07);border-radius:var(--border-radius-md);margin-top:.75rem}
+.total-label{font-size:16px;font-weight:500;color:var(--color-text-primary)}
+.total-amount{font-size:24px;font-weight:500;color:#1D9E75}
+.btn-primary{width:100%;background:#1D9E75;color:white;border:none;border-radius:var(--border-radius-md);padding:.875rem;font-size:15px;font-weight:500;cursor:pointer;transition:opacity .2s;margin-top:1rem}
+.btn-primary:hover{opacity:.9}
+.btn-primary:disabled{opacity:.5;cursor:not-allowed}
+.btn-back{background:none;border:none;color:var(--color-text-secondary);font-size:14px;cursor:pointer;padding:.5rem 0;margin-top:.5rem;display:block}
+.btn-back:hover{color:var(--color-text-primary)}
+.success-icon{width:56px;height:56px;background:rgba(29,158,117,.12);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;font-size:24px}
+.vehicle-row{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
+.address-hint{font-size:12px;color:var(--color-text-secondary);margin-top:4px}
+</style>
+
+<div class="wrap">
+<h2 class="sr-only">BoxBox Detailing — interactive booking flow demo</h2>
+
+<div class="progress" id="progress"></div>
+<div id="step-label" class="step-label"></div>
+<div id="app"></div>
+</div>
+
+<script>
+const STEPS = ['Service','Add-ons','Vehicle','Location','Availability','Date & time','Your info','Summary'];
+const SERVICES = [
+  {id:'refresh',name:'Basic refresh',desc:'Quick maintenance clean. Interior vacuum, exterior hand wash, tire shine.',price:149,duration:90},
+  {id:'deep',name:'Interior deep clean',desc:'Full shampoo & steam treatment. Best for odour, stains, and pet hair.',price:199,duration:180,popular:true},
+  {id:'full',name:'Full interior & exterior',desc:'The complete package. Clay bar, paint protection, deep interior clean.',price:299,duration:240},
+];
+const ADDONS = {
+  refresh:[{id:'engine',name:'Engine bay clean',price:49},{id:'headlight',name:'Headlight restoration',price:49}],
+  deep:[{id:'engine',name:'Engine bay clean',price:49},{id:'third',name:'3rd row seats',price:35},{id:'ozone',name:'Ozone odour removal',price:45},{id:'mould',name:'Mould remediation',price:80}],
+  full:[{id:'engine',name:'Engine bay clean',price:49},{id:'headlight',name:'Headlight restoration',price:49},{id:'third',name:'3rd row seats',price:35},{id:'ozone',name:'Ozone odour removal',price:45},{id:'mould',name:'Mould remediation',price:80},{id:'polish',name:'Paint correction polish',price:130}],
+};
+const TIMES = ['8:00 AM','9:00 AM','10:00 AM','11:00 AM','12:00 PM','1:00 PM','2:00 PM','3:00 PM','4:00 PM'];
+const TAKEN = ['9:00 AM','12:00 PM','3:00 PM'];
+const DAYS = ['Su','Mo','Tu','We','Th','Fr','Sa'];
+
+let state = {
+  step:0,
+  service:null,
+  addons:[],
+  vehicleMake:'',vehicleModel:'',vehicleSize:'sedan',vehicleCondition:'normal',
+  serviceType:'mobile',
+  address:'',
+  water:true,electricity:true,
+  selectedDate:null,selectedTime:null,
+  calMonth: new Date().getMonth(),
+  calYear: new Date().getFullYear(),
+  name:'',email:'',phone:'',
+};
+
+function totalPrice(){
+  if(!state.service) return 0;
+  const svc = SERVICES.find(s=>s.id===state.service);
+  const base = svc ? svc.price : 0;
+  const addTotal = state.addons.reduce((a,id)=>{
+    const all = ADDONS[state.service]||[];
+    const found = all.find(x=>x.id===id);
+    return a + (found?found.price:0);
+  },0);
+  return base + addTotal;
+}
+
+function renderProgress(){
+  const p = document.getElementById('progress');
+  const l = document.getElementById('step-label');
+  p.innerHTML = STEPS.map((_,i)=>`<div class="prog-step ${i<state.step?'done':i===state.step?'active':''}"></div>`).join('');
+  l.textContent = `Step ${state.step+1} of ${STEPS.length} — ${STEPS[state.step]}`;
+}
+
+function render(){
+  renderProgress();
+  const app = document.getElementById('app');
+  const steps = [s0,s1,s2,s3,s4,s5,s6,s7];
+  app.innerHTML = steps[state.step]();
+  attachEvents();
+}
+
+function s0(){
+  return `<div class="step-title">Choose your service</div>
+  <div class="step-sub">Select the package that fits your vehicle.</div>
+  ${SERVICES.map(s=>`
+  <div class="service-card ${state.service===s.id?'selected':''}" data-service="${s.id}">
+    ${s.popular?'<span class="badge">Most popular</span>':''}
+    <div class="service-name">${s.name}</div>
+    <div class="service-desc">${s.desc}</div>
+    <div class="service-price">Starting at $${s.price} CAD</div>
+  </div>`).join('')}
+  <button class="btn-primary" id="next0" ${!state.service?'disabled':''}>Continue</button>`;
+}
+
+function s1(){
+  const addons = ADDONS[state.service]||[];
+  return `<div class="step-title">Add-ons</div>
+  <div class="step-sub">Customize your service with optional extras.</div>
+  ${addons.length?`<div class="addon-grid">${addons.map(a=>`
+  <div class="addon-card ${state.addons.includes(a.id)?'selected':''}" data-addon="${a.id}">
+    <div class="addon-name">${a.name}</div>
+    <div class="addon-price">+$${a.price}</div>
+  </div>`).join('')}</div>`:'<p style="font-size:14px;color:var(--color-text-secondary)">No add-ons for this package.</p>'}
+  <button class="btn-primary" id="next1">Continue</button>
+  <button class="btn-back" id="back1">← Back</button>`;
+}
+
+function s2(){
+  return `<div class="step-title">Vehicle details</div>
+  <div class="step-sub">Tell us about the car we'll be working on.</div>
+  <div class="vehicle-row">
+    <div class="form-group"><label>Make</label><input id="vMake" placeholder="e.g. Toyota" value="${state.vehicleMake}"></div>
+    <div class="form-group"><label>Model</label><input id="vModel" placeholder="e.g. Camry" value="${state.vehicleModel}"></div>
+  </div>
+  <div class="form-group"><label>Vehicle size</label>
+  <select id="vSize">
+    <option value="sedan" ${state.vehicleSize==='sedan'?'selected':''}>Sedan / Coupe</option>
+    <option value="suv" ${state.vehicleSize==='suv'?'selected':''}>SUV / Crossover</option>
+    <option value="truck" ${state.vehicleSize==='truck'?'selected':''}>Truck / Van</option>
+    <option value="luxury" ${state.vehicleSize==='luxury'?'selected':''}>Luxury / Sports</option>
+  </select></div>
+  <div class="form-group"><label>Condition</label>
+  <select id="vCond">
+    <option value="normal" ${state.vehicleCondition==='normal'?'selected':''}>Normal</option>
+    <option value="dirty" ${state.vehicleCondition==='dirty'?'selected':''}>Very dirty / heavy pet hair</option>
+    <option value="mould" ${state.vehicleCondition==='mould'?'selected':''}>Mould / odour issues</option>
+  </select></div>
+  <button class="btn-primary" id="next2" ${!state.vehicleMake||!state.vehicleModel?'disabled':''}>Continue</button>
+  <button class="btn-back" id="back2">← Back</button>`;
+}
+
+function s3(){
+  return `<div class="step-title">Service location</div>
+  <div class="step-sub">We come to you, or you come to us.</div>
+  <div class="toggle-row">
+    <div class="toggle-btn ${state.serviceType==='mobile'?'selected':''}" data-type="mobile">Mobile service<br><span style="font-size:12px;font-weight:400;color:inherit;opacity:.7">We come to you</span></div>
+    <div class="toggle-btn ${state.serviceType==='shop'?'selected':''}" data-type="shop">In-shop<br><span style="font-size:12px;font-weight:400;color:inherit;opacity:.7">Vancouver location</span></div>
+  </div>
+  ${state.serviceType==='mobile'?`
+  <div class="form-group">
+    <label>Your address</label>
+    <input id="address" placeholder="Start typing your address..." value="${state.address}">
+    <div class="address-hint">Google autocomplete will suggest addresses as you type</div>
+  </div>`:'<p style="font-size:13px;color:var(--color-text-secondary);padding:.75rem;border:.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md)">Our shop is located in Vancouver. You can drop off your vehicle at any time.</p>'}
+  <button class="btn-primary" id="next3" ${state.serviceType==='mobile'&&!state.address?'disabled':''}>Continue</button>
+  <button class="btn-back" id="back3">← Back</button>`;
+}
+
+function s4(){
+  if(state.serviceType==='shop'){
+    setTimeout(()=>{ state.step=5; render(); },0);
+    return '<div style="padding:1rem;color:var(--color-text-secondary)">Loading...</div>';
+  }
+  return `<div class="step-title">Water & electricity</div>
+  <div class="step-sub">Our mobile team needs these at your location for some services.</div>
+  <div class="avail-row">
+    <div><div class="avail-label">Water access</div><div class="avail-sub">Outdoor tap or hose nearby</div></div>
+    <label class="switch"><input type="checkbox" id="water" ${state.water?'checked':''}><span class="slider"></span></label>
+  </div>
+  <div class="avail-row">
+    <div><div class="avail-label">Electricity access</div><div class="avail-sub">Outdoor outlet within reach</div></div>
+    <label class="switch"><input type="checkbox" id="elec" ${state.electricity?'checked':''}><span class="slider"></span></label>
+  </div>
+  ${(!state.water||!state.electricity)?'<p style="font-size:13px;color:#BA7517;padding:.75rem;background:rgba(186,117,23,.07);border-radius:var(--border-radius-md);margin-top:.5rem">If water or electricity isn\'t available, some services may be adjusted. Our team will confirm before arrival.</p>':''}
+  <button class="btn-primary" id="next4">Continue</button>
+  <button class="btn-back" id="back4">← Back</button>`;
+}
+
+function s5(){
+  const today = new Date();
+  const firstDay = new Date(state.calYear,state.calMonth,1).getDay();
+  const daysInMonth = new Date(state.calYear,state.calMonth+1,0).getDate();
+  const monthName = new Date(state.calYear,state.calMonth).toLocaleString('default',{month:'long'});
+  let calCells = '';
+  DAYS.forEach(d=>{ calCells+=`<div class="cal-head">${d}</div>`; });
+  for(let i=0;i<firstDay;i++) calCells+=`<div></div>`;
+  for(let d=1;d<=daysInMonth;d++){
+    const date = new Date(state.calYear,state.calMonth,d);
+    const isPast = date < new Date(today.getFullYear(),today.getMonth(),today.getDate());
+    const isSun = date.getDay()===0;
+    const isToday = d===today.getDate()&&state.calMonth===today.getMonth()&&state.calYear===today.getFullYear();
+    const selStr = `${state.calYear}-${state.calMonth}-${d}`;
+    const isSel = state.selectedDate===selStr;
+    calCells+=`<div class="cal-day ${isPast||isSun?'disabled':''} ${isToday?'today':''} ${isSel?'selected':''}" data-date="${selStr}">${d}</div>`;
+  }
+  return `<div class="step-title">Pick a date & time</div>
+  <div class="step-sub">Choose when works best for you.</div>
+  <div class="month-nav">
+    <button class="nav-btn" id="prevMonth">‹</button>
+    <span style="font-size:15px;font-weight:500;color:var(--color-text-primary)">${monthName} ${state.calYear}</span>
+    <button class="nav-btn" id="nextMonth">›</button>
+  </div>
+  <div class="cal-grid">${calCells}</div>
+  ${state.selectedDate?`
+  <div style="margin-top:1rem;margin-bottom:.5rem;font-size:13px;color:var(--color-text-secondary)">Available times</div>
+  <div class="time-grid">${TIMES.map(t=>`<div class="time-slot ${TAKEN.includes(t)?'taken':''} ${state.selectedTime===t?'selected':''}" data-time="${t}">${t}</div>`).join('')}</div>`:'<p style="font-size:13px;color:var(--color-text-secondary);margin-top:.5rem">Select a date to see available times</p>'}
+  <button class="btn-primary" id="next5" ${!state.selectedDate||!state.selectedTime?'disabled':''}>Continue</button>
+  <button class="btn-back" id="back5">← Back</button>`;
+}
+
+function s6(){
+  return `<div class="step-title">Your details</div>
+  <div class="step-sub">Almost done — just need your contact info.</div>
+  <div class="form-group"><label>Full name</label><input id="uName" placeholder="Jane Smith" value="${state.name}"></div>
+  <div class="form-group"><label>Email</label><input id="uEmail" type="email" placeholder="jane@email.com" value="${state.email}"></div>
+  <div class="form-group"><label>Phone</label><input id="uPhone" type="tel" placeholder="(604) 000-0000" value="${state.phone}"></div>
+  <button class="btn-primary" id="next6" ${!state.name||!state.email||!state.phone?'disabled':''}>Review booking</button>
+  <button class="btn-back" id="back6">← Back</button>`;
+}
+
+function s7(){
+  const svc = SERVICES.find(s=>s.id===state.service);
+  const addons = (ADDONS[state.service]||[]).filter(a=>state.addons.includes(a.id));
+  const dateStr = state.selectedDate ? new Date(state.calYear,parseInt(state.selectedDate.split('-')[1]),parseInt(state.selectedDate.split('-')[2])).toLocaleDateString('en-CA',{weekday:'long',month:'long',day:'numeric'}) : '';
+  return `<div class="step-title">Booking summary</div>
+  <div class="step-sub">Review everything before confirming.</div>
+  <div style="border:.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1rem 1.25rem;margin-bottom:1rem">
+    <div class="summary-row"><span class="summary-label">Service</span><span class="summary-value">${svc.name}</span></div>
+    ${addons.map(a=>`<div class="summary-row"><span class="summary-label">${a.name}</span><span class="summary-value">+$${a.price}</span></div>`).join('')}
+    <div class="summary-row"><span class="summary-label">Vehicle</span><span class="summary-value">${state.vehicleMake} ${state.vehicleModel}</span></div>
+    <div class="summary-row"><span class="summary-label">Location</span><span class="summary-value">${state.serviceType==='mobile'?state.address:'In-shop, Vancouver'}</span></div>
+    ${state.serviceType==='mobile'?`<div class="summary-row"><span class="summary-label">Water / power</span><span class="summary-value">${state.water?'Yes':'No'} / ${state.electricity?'Yes':'No'}</span></div>`:''}
+    <div class="summary-row"><span class="summary-label">Date</span><span class="summary-value">${dateStr}</span></div>
+    <div class="summary-row"><span class="summary-label">Time</span><span class="summary-value">${state.selectedTime}</span></div>
+    <div class="summary-row"><span class="summary-label">Name</span><span class="summary-value">${state.name}</span></div>
+    <div class="summary-row"><span class="summary-label">Contact</span><span class="summary-value">${state.email}</span></div>
+  </div>
+  <div class="total-row">
+    <span class="total-label">Total</span>
+    <span class="total-amount">$${totalPrice()} CAD</span>
+  </div>
+  <button class="btn-primary" id="confirm">Confirm booking</button>
+  <button class="btn-back" id="back7">← Back</button>`;
+}
+
+function attachEvents(){
+  const q = id => document.getElementById(id);
+
+  document.querySelectorAll('[data-service]').forEach(el=>el.addEventListener('click',()=>{
+    state.service=el.dataset.service; state.addons=[]; render();
+  }));
+  document.querySelectorAll('[data-addon]').forEach(el=>el.addEventListener('click',()=>{
+    const id=el.dataset.addon;
+    state.addons=state.addons.includes(id)?state.addons.filter(x=>x!==id):[...state.addons,id];
+    render();
+  }));
+  document.querySelectorAll('[data-type]').forEach(el=>el.addEventListener('click',()=>{
+    state.serviceType=el.dataset.type; render();
+  }));
+  document.querySelectorAll('[data-date]').forEach(el=>el.addEventListener('click',()=>{
+    if(el.classList.contains('disabled')) return;
+    state.selectedDate=el.dataset.date; state.selectedTime=null; render();
+  }));
+  document.querySelectorAll('[data-time]').forEach(el=>el.addEventListener('click',()=>{
+    if(el.classList.contains('taken')) return;
+    state.selectedTime=el.dataset.time; render();
+  }));
+
+  ['next0','next1','next2','next3','next4','next5','next6'].forEach((id,i)=>{
+    const btn=q(id); if(btn) btn.addEventListener('click',()=>{ state.step=i+1; render(); });
+  });
+  ['back1','back2','back3','back4','back5','back6','back7'].forEach((id,i)=>{
+    const btn=q(id); if(btn) btn.addEventListener('click',()=>{ 
+      state.step = (id==='back4'&&state.serviceType==='shop') ? 3 : i;
+      render(); 
+    });
+  });
+
+  const addr=q('address');
+  if(addr){ addr.addEventListener('input',e=>{ state.address=e.target.value; const nb=q('next3'); if(nb) nb.disabled=!state.address; }); }
+  const vm=q('vMake'); if(vm) vm.addEventListener('input',e=>{ state.vehicleMake=e.target.value; const nb=q('next2'); if(nb) nb.disabled=!state.vehicleMake||!state.vehicleModel; });
+  const vmo=q('vModel'); if(vmo) vmo.addEventListener('input',e=>{ state.vehicleModel=e.target.value; const nb=q('next2'); if(nb) nb.disabled=!state.vehicleMake||!state.vehicleModel; });
+  const vs=q('vSize'); if(vs) vs.addEventListener('change',e=>state.vehicleSize=e.target.value);
+  const vc=q('vCond'); if(vc) vc.addEventListener('change',e=>state.vehicleCondition=e.target.value);
+  const water=q('water'); if(water) water.addEventListener('change',e=>{ state.water=e.target.checked; render(); });
+  const elec=q('elec'); if(elec) elec.addEventListener('change',e=>{ state.electricity=e.target.checked; render(); });
+  const un=q('uName'); if(un) un.addEventListener('input',e=>{ state.name=e.target.value; checkInfo(); });
+  const ue=q('uEmail'); if(ue) ue.addEventListener('input',e=>{ state.email=e.target.value; checkInfo(); });
+  const up=q('uPhone'); if(up) up.addEventListener('input',e=>{ state.phone=e.target.value; checkInfo(); });
+  const pm=q('prevMonth'); if(pm) pm.addEventListener('click',()=>{ state.calMonth--; if(state.calMonth<0){state.calMonth=11;state.calYear--;} render(); });
+  const nm=q('nextMonth'); if(nm) nm.addEventListener('click',()=>{ state.calMonth++; if(state.calMonth>11){state.calMonth=0;state.calYear++;} render(); });
+
+  const conf=q('confirm');
+  if(conf) conf.addEventListener('click',()=>{
+    document.getElementById('app').innerHTML=`
+    <div style="text-align:center;padding:2rem 0">
+      <div class="success-icon">✓</div>
+      <div class="step-title" style="text-align:center">Booking confirmed!</div>
+      <p style="font-size:14px;color:var(--color-text-secondary);margin-top:.5rem;line-height:1.6">A confirmation has been sent to <strong>${state.email}</strong>.<br>You'll receive a reminder 24 hours before your appointment.</p>
+      <div style="margin-top:1.5rem;padding:1rem;border:.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);text-align:left">
+        <div style="font-size:13px;color:var(--color-text-secondary);margin-bottom:.25rem">Booking reference</div>
+        <div style="font-size:15px;font-weight:500;color:var(--color-text-primary)">BBD-${Math.floor(Math.random()*9000)+1000}</div>
+      </div>
+      <button class="btn-primary" style="margin-top:1.5rem" onclick="state={step:0,service:null,addons:[],vehicleMake:'',vehicleModel:'',vehicleSize:'sedan',vehicleCondition:'normal',serviceType:'mobile',address:'',water:true,electricity:true,selectedDate:null,selectedTime:null,calMonth:new Date().getMonth(),calYear:new Date().getFullYear(),name:'',email:'',phone:''};render()">Book another appointment</button>
+    </div>`;
+    document.getElementById('progress').innerHTML='';
+    document.getElementById('step-label').textContent='';
+  });
+}
+
+function checkInfo(){
+  const nb=document.getElementById('next6');
+  if(nb) nb.disabled=!state.name||!state.email||!state.phone;
+}
+
+render();
+</script>
